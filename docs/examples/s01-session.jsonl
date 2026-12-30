@@ -1,0 +1,6 @@
+{"v":1,"id":"meter-modbus","command":{"op":"probe","input":{"cursor":{"elapsed_s":900,"plan":{"amps":20,"demand_w":2400,"incident":"changeover","from_s":300,"to_s":600}},"plugin":"modbus-tcp","frame_hex":"00 01 00 00 00 06 11 03 00 00 00 02","via_gateway":true}}}
+{"v":1,"id":"meter-private","command":{"op":"probe","input":{"cursor":{"elapsed_s":900,"plan":{"amps":20,"demand_w":2400,"incident":"changeover","from_s":300,"to_s":600}},"plugin":"private-demo","frame_hex":"21","via_gateway":false}}}
+{"v":1,"id":"meter-offline","command":{"op":"probe","input":{"cursor":{"elapsed_s":450,"plan":{"amps":20,"demand_w":2400,"incident":"uplink_down","from_s":300,"to_s":600}},"plugin":"modbus-tcp","frame_hex":"00 01 00 00 00 06 11 03 00 00 00 02","via_gateway":true}}}
+{"v":1,"id":"meter-save","expected_revision":1,"command":{"op":"save_checkpoint","cursor":{"elapsed_s":900,"plan":{"amps":20,"demand_w":2400,"incident":"changeover","from_s":300,"to_s":600}}}}
+{"v":1,"id":"meter-export","expected_revision":2,"command":{"op":"export_workspace"}}
+{"v":1,"id":"meter-close","command":{"op":"close_workspace"}}

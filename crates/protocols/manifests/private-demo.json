@@ -1,0 +1,9 @@
+{
+  "id": "private-demo",
+  "version": "1.0.0",
+  "api_major": 1,
+  "profiles": ["virtual_bytes", "udp_datagram"],
+  "roles": ["server"],
+  "capabilities": ["read"],
+  "max_frame_bytes": 4
+}

@@ -1,0 +1,11 @@
+[package]
+name = "meter-engine"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+meter-model.workspace = true
+serde.workspace = true

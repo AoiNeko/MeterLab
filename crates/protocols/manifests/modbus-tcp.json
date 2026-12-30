@@ -1,0 +1,9 @@
+{
+  "id": "modbus-tcp",
+  "version": "1.0.0",
+  "api_major": 1,
+  "profiles": ["tcp_mbap"],
+  "roles": ["server"],
+  "capabilities": ["read"],
+  "max_frame_bytes": 260
+}

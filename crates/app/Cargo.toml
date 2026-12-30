@@ -1,0 +1,17 @@
+[package]
+name = "meter-app"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+meter-model.workspace = true
+meter-engine.workspace = true
+meter-protocol-sdk.workspace = true
+meter-protocols.workspace = true
+meter-store.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+hex.workspace = true

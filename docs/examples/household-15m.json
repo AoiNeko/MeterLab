@@ -1,0 +1,173 @@
+{
+  "kind": "design-scenario",
+  "version": 1,
+  "id": "S-01",
+  "name": "住宅早高峰：换向期间负载断电，其他介质独立计量",
+  "clock": {
+    "start": "2026-01-15T07:00:00+08:00",
+    "time_zone": "Asia/Shanghai",
+    "duration_s": 900,
+    "tick_s": 1,
+    "seed": 20260115,
+    "noise_enabled": false
+  },
+  "supply": {
+    "id": "home-20A",
+    "phases": 1,
+    "voltage_v": 220,
+    "current_limit_a": 20,
+    "power_factor": "0.90",
+    "contract_limit_w": 5000,
+    "energized_positions": ["A", "B"]
+  },
+  "devices": [
+    {
+      "id": "SW-01",
+      "type": "changeover",
+      "positions": ["A", "OFF", "B"],
+      "initial_position": "A",
+      "controls": "EM-01.load",
+      "supply_id": "home-20A",
+      "break_before_make": true
+    },
+    {
+      "id": "EM-01",
+      "type": "electricity",
+      "spec_revision": "E1@1",
+      "firmware": "demo-1.0",
+      "electronics_power": "independent",
+      "point": "energy.import",
+      "initial_kwh": "100.000",
+      "demand_w": 2400
+    },
+    {
+      "id": "WM-01",
+      "type": "water",
+      "electronics_power": "battery",
+      "point": "water.volume",
+      "initial_m3": "12.000",
+      "draws": [
+        { "start_s": 240, "end_s": 600, "flow_m3_h": "0.60" }
+      ]
+    },
+    {
+      "id": "GM-01",
+      "type": "gas",
+      "electronics_power": "battery",
+      "point": "gas.volume.operating",
+      "initial_m3": "8.000",
+      "draws": [
+        { "start_s": 180, "end_s": 540, "flow_m3_h": "0.30" }
+      ]
+    },
+    {
+      "id": "HM-01",
+      "type": "heat",
+      "electronics_power": "independent",
+      "point": "heat.delivered",
+      "initial_kwh_th": "50.000",
+      "flow_m3_h": "0.30",
+      "supply_c": 55,
+      "return_c": 45,
+      "coefficient_kwh_m3_k": "1.163",
+      "pump_power": "independent"
+    },
+    {
+      "id": "GW-01",
+      "type": "gateway",
+      "electronics_power": "independent",
+      "mode": "translate_on_read",
+      "north": { "profile": "modbus-tcp", "listen": "127.0.0.1:1502" },
+      "south": { "profile": "modbus-rtu", "bus": "virtual:bus-01", "role": "master" },
+      "routes": [
+        { "unit_id": 17, "station": 1, "target": "EM-01" }
+      ]
+    }
+  ],
+  "events": [
+    { "at_s": 300, "target": "SW-01", "set_position": "OFF" },
+    { "at_s": 600, "target": "SW-01", "set_position": "B" }
+  ],
+  "expected_totals": [
+    {
+      "at_s": 450,
+      "position": "OFF",
+      "electricity_kwh": "100.200",
+      "water_m3": "12.035",
+      "gas_m3": "8.0225",
+      "heat_kwh_th": "50.436125"
+    },
+    {
+      "at_s": 900,
+      "position": "B",
+      "electricity_kwh": "100.400",
+      "water_m3": "12.060",
+      "gas_m3": "8.030",
+      "heat_kwh_th": "50.872250"
+    }
+  ],
+  "read_probe": {
+    "at_s": 900,
+    "via": "GW-01",
+    "unit_id": 17,
+    "device": "EM-01",
+    "spec_revision": "E1@1",
+    "point": "energy.import",
+    "access": "read_only",
+    "function": 3,
+    "offset_zero_based": 0,
+    "register_count": 2,
+    "format": "uint32",
+    "word_order": "high_first",
+    "byte_order": "big_endian",
+    "wh_per_count": 1,
+    "quantization": "floor",
+    "expected_raw": 100400,
+    "request_tcp_hex": "00 01 00 00 00 06 11 03 00 00 00 02",
+    "response_tcp_hex": "00 01 00 00 00 07 11 03 04 00 01 88 30"
+  },
+  "cross_protocol_checks": {
+    "at_s": 900,
+    "device": "EM-01",
+    "point": "energy.import",
+    "expected_mwh": 100400000,
+    "dlms_register": {
+      "class_id": 3,
+      "logical_name": "1-0:1.8.0*255",
+      "value_attribute": 2,
+      "scaler_unit_attribute": 3,
+      "scaler_exponent": 0,
+      "unit": "Wh",
+      "expected_raw": 100400
+    },
+    "ansi_c12": {
+      "table": 23,
+      "requires_target_layout": true,
+      "on_missing_layout": "reject_binding",
+      "expected_kwh_if_mapped": "100.400"
+    },
+    "private_demo": {
+      "command_hex": "21",
+      "field_format": "uint32_le",
+      "unit": "Wh",
+      "expected_payload_hex": "30 88 01 00"
+    }
+  },
+  "counterfactuals": [
+    {
+      "name": "仅网关上联中断，开关保持 A",
+      "replace_events": [
+        { "at_s": 300, "target": "GW-01", "uplink": "down" },
+        { "at_s": 600, "target": "GW-01", "uplink": "up" }
+      ],
+      "expected_readable_at_450_s": false,
+      "expected_electricity_kwh_at_900_s": "100.600"
+    },
+    {
+      "name": "保留换向事件，降低供电容量",
+      "override_current_limit_a": 10,
+      "expected_readable_at_450_s": true,
+      "expected_electricity_kwh_at_900_s": "100.330"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "cursor": {
+    "elapsed_s": 900,
+    "plan": {
+      "amps": 20,
+      "demand_w": 2400,
+      "incident": "changeover",
+      "from_s": 300,
+      "to_s": 600
+    }
+  },
+  "vectors": [
+    {
+      "name": "期末高字在前",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 02",
+      "response": "00 01 00 00 00 07 11 03 04 00 01 88 30"
+    },
+    {
+      "name": "期末低字在前",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 02",
+      "parameters": {
+        "offset": 0,
+        "wh_per_count": 1,
+        "high_word_first": false
+      },
+      "response": "00 01 00 00 00 07 11 03 04 88 30 00 01"
+    },
+    {
+      "name": "每计数 10 Wh",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 02",
+      "parameters": {
+        "offset": 0,
+        "wh_per_count": 10,
+        "high_word_first": true
+      },
+      "response": "00 01 00 00 00 07 11 03 04 00 00 27 38"
+    },
+    {
+      "name": "定制偏移十六",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 10 00 02",
+      "parameters": {
+        "offset": 16,
+        "wh_per_count": 1,
+        "high_word_first": true
+      },
+      "response": "00 01 00 00 00 07 11 03 04 00 01 88 30"
+    },
+    {
+      "name": "私有只读",
+      "plugin": "private-demo",
+      "frame_hex": "21",
+      "response": "30 88 01 00"
+    },
+    {
+      "name": "配置私有命令",
+      "plugin": "private-demo",
+      "frame_hex": "31",
+      "parameters": {
+        "command": 49
+      },
+      "response": "30 88 01 00"
+    },
+    {
+      "name": "不支持的功能",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 06 00 00 00 01",
+      "rejected": true,
+      "response": "00 01 00 00 00 03 11 86 01"
+    },
+    {
+      "name": "偏移越界",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 01 00 02",
+      "rejected": true,
+      "response": "00 01 00 00 00 03 11 83 02"
+    },
+    {
+      "name": "数量为零",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 00",
+      "rejected": true,
+      "response": "00 01 00 00 00 03 11 83 03"
+    },
+    {
+      "name": "单元不属于本设备",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 12 03 00 00 00 02",
+      "error": "ROUTE_MISS"
+    },
+    {
+      "name": "需要更多字节",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03",
+      "error": "FRAME_SHORT"
+    },
+    {
+      "name": "两帧输入",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 02 00 01 00 00 00 06 11 03 00 00 00 02",
+      "error": "FRAME_EXTRA"
+    },
+    {
+      "name": "无效协议标识",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 01 00 06 11 03 00 00 00 02",
+      "error": "FRAME_INVALID"
+    },
+    {
+      "name": "未加载的模板",
+      "plugin": "ansi-c12",
+      "frame_hex": "21",
+      "error": "PLUGIN_MISSING"
+    },
+    {
+      "name": "换向后网关在线",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 02",
+      "via_gateway": true,
+      "response": "00 01 00 00 00 07 11 03 04 00 01 88 30"
+    },
+    {
+      "name": "网关断线但电表在计量",
+      "plugin": "modbus-tcp",
+      "frame_hex": "00 01 00 00 00 06 11 03 00 00 00 02",
+      "via_gateway": true,
+      "cursor": {
+        "elapsed_s": 450,
+        "plan": {
+          "amps": 20,
+          "demand_w": 2400,
+          "incident": "uplink_down",
+          "from_s": 300,
+          "to_s": 600
+        }
+      },
+      "error": "LINK_DOWN"
+    }
+  ]
+}
